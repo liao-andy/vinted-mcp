@@ -1,0 +1,803 @@
+[
+  {"id": 1904, "name": "Women", "children": [
+    {"id": 4, "name": "Clothing", "children": [
+      {"id": 1037, "name": "Outerwear"},
+      {"id": 13, "name": "Jumpers & sweaters"},
+      {"id": 8, "name": "Suits & blazers"},
+      {"id": 10, "name": "Dresses"},
+      {"id": 11, "name": "Skirts"},
+      {"id": 5491, "name": "Skorts"},
+      {"id": 12, "name": "Tops & t-shirts"},
+      {"id": 183, "name": "Jeans"},
+      {"id": 9, "name": "Trousers & leggings"},
+      {"id": 15, "name": "Shorts & cropped trousers"},
+      {"id": 1035, "name": "Jumpsuits & playsuits"},
+      {"id": 28, "name": "Swimwear"},
+      {"id": 29, "name": "Lingerie & nightwear"},
+      {"id": 1176, "name": "Maternity clothes"},
+      {"id": 73, "name": "Activewear"},
+      {"id": 1782, "name": "Costumes & special outfits"},
+      {"id": 18, "name": "Other clothing"}
+    ]},
+    {"id": 16, "name": "Shoes", "children": [
+      {"id": 2955, "name": "Ballerinas"},
+      {"id": 2954, "name": "Boat shoes, loafers & moccasins"},
+      {"id": 1049, "name": "Boots"},
+      {"id": 2623, "name": "Clogs & mules"},
+      {"id": 2953, "name": "Espadrilles"},
+      {"id": 2952, "name": "Flip-flops & slides"},
+      {"id": 543, "name": "Heels"},
+      {"id": 2951, "name": "Lace-up shoes"},
+      {"id": 2950, "name": "Mary Janes & T-bar shoes"},
+      {"id": 2949, "name": "Sandals"},
+      {"id": 215, "name": "Slippers"},
+      {"id": 2630, "name": "Sports shoes"},
+      {"id": 2632, "name": "Trainers"}
+    ]},
+    {"id": 19, "name": "Bags", "children": [
+      {"id": 157, "name": "Backpacks"},
+      {"id": 2940, "name": "Beach bags"},
+      {"id": 2941, "name": "Briefcases"},
+      {"id": 2942, "name": "Bucket bags"},
+      {"id": 1848, "name": "Bum bags"},
+      {"id": 159, "name": "Clutches"},
+      {"id": 2943, "name": "Garment bags"},
+      {"id": 2944, "name": "Gym bags"},
+      {"id": 156, "name": "Handbags"},
+      {"id": 2945, "name": "Hobo bags"},
+      {"id": 1849, "name": "Holdalls & duffel bags"},
+      {"id": 1850, "name": "Luggage & suitcases"},
+      {"id": 161, "name": "Makeup bags"},
+      {"id": 1784, "name": "Satchels & messenger bags"},
+      {"id": 158, "name": "Shoulder bags"},
+      {"id": 552, "name": "Tote bags"},
+      {"id": 160, "name": "Wallets & purses"},
+      {"id": 2939, "name": "Wristlets"}
+    ]},
+    {"id": 1187, "name": "Accessories", "children": [
+      {"id": 2931, "name": "Bandanas & headscarves"},
+      {"id": 20, "name": "Belts"},
+      {"id": 90, "name": "Gloves"},
+      {"id": 1123, "name": "Hair accessories"},
+      {"id": 2932, "name": "Handkerchiefs"},
+      {"id": 88, "name": "Hats & caps"},
+      {"id": 21, "name": "Jewellery"},
+      {"id": 1852, "name": "Keyrings"},
+      {"id": 89, "name": "Scarves & shawls"},
+      {"id": 26, "name": "Sunglasses"},
+      {"id": 1851, "name": "Umbrellas"},
+      {"id": 22, "name": "Watches"},
+      {"id": 1140, "name": "Other accessories"}
+    ]},
+    {"id": 146, "name": "Beauty", "children": [
+      {"id": 964, "name": "Make-up"},
+      {"id": 152, "name": "Perfume"},
+      {"id": 948, "name": "Facial care"},
+      {"id": 1906, "name": "Beauty tools"},
+      {"id": 1264, "name": "Hand care"},
+      {"id": 960, "name": "Nail care"},
+      {"id": 956, "name": "Body care"},
+      {"id": 1902, "name": "Hair care"},
+      {"id": 153, "name": "Other beauty items"}
+    ]}
+  ]},
+  {"id": 5, "name": "Men", "children": [
+    {"id": 2050, "name": "Clothing", "children": [
+      {"id": 257, "name": "Jeans"},
+      {"id": 1206, "name": "Outerwear"},
+      {"id": 76, "name": "Tops & t-shirts"},
+      {"id": 32, "name": "Suits & blazers"},
+      {"id": 79, "name": "Jumpers & sweaters"},
+      {"id": 34, "name": "Trousers"},
+      {"id": 80, "name": "Shorts"},
+      {"id": 85, "name": "Socks & underwear"},
+      {"id": 2910, "name": "Sleepwear"},
+      {"id": 84, "name": "Swimwear"},
+      {"id": 30, "name": "Activewear"},
+      {"id": 92, "name": "Costumes & special outfits"},
+      {"id": 83, "name": "Other clothing"}
+    ]},
+    {"id": 1231, "name": "Shoes", "children": [
+      {"id": 2656, "name": "Boat shoes, loafers & moccasins"},
+      {"id": 1233, "name": "Boots"},
+      {"id": 2970, "name": "Clogs & mules"},
+      {"id": 2657, "name": "Espadrilles"},
+      {"id": 2969, "name": "Flip-flops & slides"},
+      {"id": 1238, "name": "Formal shoes"},
+      {"id": 2968, "name": "Sandals"},
+      {"id": 2659, "name": "Slippers"},
+      {"id": 1452, "name": "Sports shoes"},
+      {"id": 1242, "name": "Trainers"}
+    ]},
+    {"id": 82, "name": "Accessories", "children": [
+      {"id": 94, "name": "Bags & backpacks"},
+      {"id": 2960, "name": "Bandanas & headscarves"},
+      {"id": 96, "name": "Belts"},
+      {"id": 2959, "name": "Braces"},
+      {"id": 91, "name": "Gloves"},
+      {"id": 2958, "name": "Handkerchiefs"},
+      {"id": 86, "name": "Hats & caps"},
+      {"id": 95, "name": "Jewellery"},
+      {"id": 2980, "name": "Keyrings"},
+      {"id": 2957, "name": "Pocket squares"},
+      {"id": 87, "name": "Scarves & shawls"},
+      {"id": 98, "name": "Sunglasses"},
+      {"id": 2956, "name": "Ties & bow ties"},
+      {"id": 2981, "name": "Umbrellas"},
+      {"id": 97, "name": "Watches"},
+      {"id": 99, "name": "Other accessories"}
+    ]},
+    {"id": 139, "name": "Grooming", "children": [
+      {"id": 143, "name": "Facial care"},
+      {"id": 2055, "name": "Tools & accessories"},
+      {"id": 140, "name": "Hair care"},
+      {"id": 141, "name": "Body care"},
+      {"id": 142, "name": "Hand & nail care"},
+      {"id": 145, "name": "Aftershave & cologne"},
+      {"id": 144, "name": "Make-up"},
+      {"id": 1863, "name": "Grooming kits"},
+      {"id": 968, "name": "Other grooming items"}
+    ]}
+  ]},
+  {"id": 2993, "name": "Designer", "children": [
+    {"id": 2983, "name": "Designer women", "children": [
+      {"id": 2984, "name": "Designer bags"},
+      {"id": 2985, "name": "Designer shoes"},
+      {"id": 2986, "name": "Designer accessories"},
+      {"id": 2987, "name": "Designer clothing"}
+    ]},
+    {"id": 2988, "name": "Designer men", "children": [
+      {"id": 2990, "name": "Designer shoes"},
+      {"id": 2991, "name": "Designer accessories"},
+      {"id": 2992, "name": "Designer clothing"}
+    ]}
+  ]},
+  {"id": 1193, "name": "Kids", "children": [
+    {"id": 1195, "name": "Girls clothing", "children": [
+      {"id": 1243, "name": "Baby girls' clothing"},
+      {"id": 1255, "name": "Shoes"},
+      {"id": 1244, "name": "Outerwear"},
+      {"id": 1246, "name": "Jumpers & hoodies"},
+      {"id": 1245, "name": "Tops & t-shirts"},
+      {"id": 1247, "name": "Dresses"},
+      {"id": 1248, "name": "Skirts"},
+      {"id": 1249, "name": "Trousers, shorts & dungarees"},
+      {"id": 1258, "name": "Bags & backpacks"},
+      {"id": 1574, "name": "Accessories"},
+      {"id": 1251, "name": "Swimwear"},
+      {"id": 1252, "name": "Underwear & socks"},
+      {"id": 1594, "name": "Sleepwear & nightwear"},
+      {"id": 1253, "name": "Activewear"},
+      {"id": 1510, "name": "Clothing bundles"},
+      {"id": 1604, "name": "Clothing for twins"},
+      {"id": 1606, "name": "Fancy dress & costumes"},
+      {"id": 2080, "name": "Formal wear & special occasion clothing"},
+      {"id": 1254, "name": "Other girls' clothing"}
+    ]},
+    {"id": 1194, "name": "Boys clothing", "children": [
+      {"id": 1196, "name": "Baby boys' clothing"},
+      {"id": 1256, "name": "Shoes"},
+      {"id": 1197, "name": "Outerwear"},
+      {"id": 1199, "name": "Jumpers & hoodies"},
+      {"id": 1198, "name": "Tops & t-shirts"},
+      {"id": 1200, "name": "Trousers, shorts & dungarees"},
+      {"id": 1257, "name": "Bags & backpacks"},
+      {"id": 1714, "name": "Accessories"},
+      {"id": 1202, "name": "Swimwear"},
+      {"id": 1203, "name": "Underwear & socks"},
+      {"id": 1752, "name": "Sleepwear"},
+      {"id": 1204, "name": "Activewear"},
+      {"id": 1760, "name": "Clothing bundles"},
+      {"id": 1761, "name": "Clothing for twins"},
+      {"id": 1762, "name": "Fancy dress & costumes"},
+      {"id": 2083, "name": "Formal wear & special occasion clothing"},
+      {"id": 1205, "name": "Other boys' clothing"}
+    ]},
+    {"id": 1499, "name": "Toys", "children": [
+      {"id": 1730, "name": "Toy figures & accessories"},
+      {"id": 3314, "name": "Arts & crafts"},
+      {"id": 3344, "name": "Baby activities & toys"},
+      {"id": 1767, "name": "Blocks & building toys"},
+      {"id": 1731, "name": "Dolls & accessories"},
+      {"id": 3329, "name": "Dress up & pretend play"},
+      {"id": 1763, "name": "Educational toys"},
+      {"id": 1725, "name": "Electronic toys"},
+      {"id": 1766, "name": "Musical toys & toy instruments"},
+      {"id": 3336, "name": "Novelty & fidget toys"},
+      {"id": 1771, "name": "Outdoor & sports toys"},
+      {"id": 1764, "name": "Soft toys & stuffed animals"},
+      {"id": 3375, "name": "Toy cars, trains & other vehicles"}
+    ]},
+    {"id": 1496, "name": "Pushchairs, carriers & car seats", "children": [
+      {"id": 3461, "name": "Baby carriers & wraps"},
+      {"id": 1612, "name": "Buggies & pushchairs"},
+      {"id": 1511, "name": "Buggy accessories"},
+      {"id": 3383, "name": "Car seats"},
+      {"id": 3384, "name": "Booster seats"},
+      {"id": 3385, "name": "Car seat accessories"}
+    ]},
+    {"id": 1498, "name": "Furniture & decor", "children": [
+      {"id": 1567, "name": "Kids' mattresses"},
+      {"id": 1572, "name": "Playmats & padded flooring"},
+      {"id": 1573, "name": "Playpens"},
+      {"id": 3275, "name": "Loungers & nests"},
+      {"id": 3276, "name": "Decor & keepsakes"},
+      {"id": 3284, "name": "Nursery furniture"},
+      {"id": 3290, "name": "Rugs & mats"},
+      {"id": 3291, "name": "Chairs"},
+      {"id": 3292, "name": "Play furniture"},
+      {"id": 3293, "name": "Shelves"},
+      {"id": 3294, "name": "Table & desks"},
+      {"id": 3295, "name": "Wardrobes"}
+    ]},
+    {"id": 3393, "name": "Bathing & changing", "children": [
+      {"id": 3394, "name": "Baby changing bags"},
+      {"id": 3412, "name": "Bathing"},
+      {"id": 3395, "name": "Changing mats & covers"},
+      {"id": 3399, "name": "Nappies"},
+      {"id": 3403, "name": "Nappy storage & disposal"},
+      {"id": 3417, "name": "Potties"},
+      {"id": 3408, "name": "Skincare & hygiene"},
+      {"id": 3418, "name": "Step stools"}
+    ]},
+    {"id": 3427, "name": "Childproofing & safety equipment", "children": [
+      {"id": 3428, "name": "Baby gates & guards"},
+      {"id": 3429, "name": "Childproofing accessories"},
+      {"id": 3430, "name": "Hearing protection"},
+      {"id": 3431, "name": "Safety harnesses & reins"}
+    ]},
+    {"id": 3419, "name": "Health & pregnancy", "children": [
+      {"id": 3420, "name": "Humidifiers"},
+      {"id": 3421, "name": "Manual nasal aspirators"},
+      {"id": 3423, "name": "Postpartum care"},
+      {"id": 3424, "name": "Pregnancy pillows"},
+      {"id": 3425, "name": "Pregnancy support belts"},
+      {"id": 3426, "name": "Scales"}
+    ]},
+    {"id": 3432, "name": "Nursing & feeding", "children": [
+      {"id": 3433, "name": "Baby food blenders & makers"},
+      {"id": 3434, "name": "Bibs"},
+      {"id": 3435, "name": "Bottle feeding"},
+      {"id": 3453, "name": "Breastfeeding"},
+      {"id": 3444, "name": "Cups, dishes & utensils"},
+      {"id": 3452, "name": "Feeding pillows & covers"},
+      {"id": 3458, "name": "Dummies & soothers"},
+      {"id": 3459, "name": "Dummy accessories"},
+      {"id": 3450, "name": "High chairs"},
+      {"id": 3451, "name": "High chair accessories"},
+      {"id": 3443, "name": "Muslins & burp cloths"},
+      {"id": 3460, "name": "Sterilisers"}
+    ]},
+    {"id": 3296, "name": "Sleep & bedding", "children": [
+      {"id": 3303, "name": "Baby monitors"},
+      {"id": 3304, "name": "Bed rails & guards"},
+      {"id": 3297, "name": "Bedding, blankets & throws"},
+      {"id": 3305, "name": "Blackout shades"},
+      {"id": 3302, "name": "Heating pads & hot water bottles"},
+      {"id": 3306, "name": "Nightlights & wake-up lights"},
+      {"id": 3307, "name": "Sleep sacks & wearable blankets"},
+      {"id": 3308, "name": "Sleeping bags"},
+      {"id": 3309, "name": "Swaddles"},
+      {"id": 3310, "name": "White noise machines"}
+    ]},
+    {"id": 1501, "name": "School supplies", "children": [
+      {"id": 3269, "name": "Lunch boxes & bags"},
+      {"id": 1508, "name": "School bags"},
+      {"id": 1509, "name": "School supplies"}
+    ]},
+    {"id": 1502, "name": "Other kids' items"}
+  ]},
+  {"id": 1918, "name": "Home", "children": [
+    {"id": 3474, "name": "Small kitchen appliances", "children": [
+      {"id": 3479, "name": "Kettles"},
+      {"id": 3480, "name": "Coffee, tea & espresso making"},
+      {"id": 3481, "name": "Toasters"},
+      {"id": 3482, "name": "Blenders, mixers & food processors"},
+      {"id": 3483, "name": "Microwaves"},
+      {"id": 3484, "name": "Fryers"},
+      {"id": 3486, "name": "Electric grills & griddles"},
+      {"id": 3485, "name": "Hotplates"},
+      {"id": 3487, "name": "Juicers"},
+      {"id": 3488, "name": "Water & drink dispensers"},
+      {"id": 3489, "name": "Speciality appliances"},
+      {"id": 3490, "name": "Small kitchen appliance accessories"},
+      {"id": 3491, "name": "Small kitchen appliance parts"}
+    ]},
+    {"id": 3475, "name": "Large appliances", "children": [
+      {"id": 3550, "name": "Washing machines"},
+      {"id": 3551, "name": "Tumble dryers"},
+      {"id": 3552, "name": "Dishwashers"},
+      {"id": 3553, "name": "Ovens & cookers"},
+      {"id": 3554, "name": "Cooker hoods"},
+      {"id": 3555, "name": "Fridges"},
+      {"id": 3556, "name": "Freezers"},
+      {"id": 3557, "name": "Fridge freezers"},
+      {"id": 3558, "name": "Speciality large appliances"},
+      {"id": 3559, "name": "Large appliance parts & accessories"}
+    ]},
+    {"id": 3476, "name": "Cookware & bakeware", "children": [
+      {"id": 3507, "name": "Pots"},
+      {"id": 3508, "name": "Pans"},
+      {"id": 3509, "name": "Baking trays"},
+      {"id": 3510, "name": "Oven & roasting dishes"},
+      {"id": 3511, "name": "Baking moulds"},
+      {"id": 3514, "name": "Speciality cookware & bakeware"},
+      {"id": 3512, "name": "Cookware & bakeware sets"},
+      {"id": 3513, "name": "Cookware & bakeware accessories"}
+    ]},
+    {"id": 3477, "name": "Kitchen tools", "children": [
+      {"id": 3515, "name": "Chopping boards"},
+      {"id": 3516, "name": "Cooking utensils"},
+      {"id": 3518, "name": "Kitchen scales"},
+      {"id": 3519, "name": "Measuring cups & spoons"},
+      {"id": 3520, "name": "Food thermometers"},
+      {"id": 3521, "name": "Mixing bowls"},
+      {"id": 3522, "name": "Colanders, sieves & strainers"},
+      {"id": 3523, "name": "Food storage"},
+      {"id": 3562, "name": "Bar tools"},
+      {"id": 3524, "name": "Speciality kitchen tools"}
+    ]},
+    {"id": 1920, "name": "Tableware", "children": [
+      {"id": 1932, "name": "Dinnerware"},
+      {"id": 2005, "name": "Drinkware"},
+      {"id": 3854, "name": "Serveware"}
+    ]},
+    {"id": 3478, "name": "Household care", "children": [
+      {"id": 3525, "name": "Heating, cooling & air"},
+      {"id": 3526, "name": "Irons & garment care"},
+      {"id": 3527, "name": "Vacuums & cleaning"}
+    ]},
+    {"id": 1919, "name": "Textiles", "children": [
+      {"id": 1924, "name": "Bedding"},
+      {"id": 1925, "name": "Blankets"},
+      {"id": 1926, "name": "Curtains & blinds"},
+      {"id": 1974, "name": "Cushions"},
+      {"id": 3869, "name": "Slipcovers"},
+      {"id": 1927, "name": "Rugs & mats"},
+      {"id": 1928, "name": "Table linen"},
+      {"id": 1929, "name": "Tapestries"},
+      {"id": 1930, "name": "Towels"}
+    ]},
+    {"id": 1934, "name": "Home accessories", "children": [
+      {"id": 1935, "name": "Candles & home fragrance"},
+      {"id": 1936, "name": "Clocks"},
+      {"id": 3822, "name": "Sculptures & figurines"},
+      {"id": 3823, "name": "Decorative accessories"},
+      {"id": 3830, "name": "Artificial plants & flowers"},
+      {"id": 3833, "name": "Fireplace accessories"},
+      {"id": 3834, "name": "Lighting"},
+      {"id": 1941, "name": "Display shelves"},
+      {"id": 1937, "name": "Picture & photo frames"},
+      {"id": 1938, "name": "Mirrors"},
+      {"id": 1939, "name": "Storage & organisation"},
+      {"id": 1940, "name": "Vases"},
+      {"id": 3846, "name": "Wall decor"}
+    ]},
+    {"id": 5428, "name": "Office supplies", "children": [
+      {"id": 5429, "name": "Planners & personal organisers"},
+      {"id": 5430, "name": "Notebooks & writing pads"},
+      {"id": 5431, "name": "Pencil cases"},
+      {"id": 5432, "name": "Bookmarks"},
+      {"id": 5433, "name": "Calculators"},
+      {"id": 5434, "name": "Desk accessories"},
+      {"id": 5435, "name": "Document organisers"},
+      {"id": 5436, "name": "Writing supplies"},
+      {"id": 5437, "name": "Technical drawing tools"},
+      {"id": 5438, "name": "Tape, clips & fasteners"},
+      {"id": 5439, "name": "Staplers & hole punches"},
+      {"id": 5440, "name": "Presentation supplies"},
+      {"id": 5441, "name": "Office electronics"},
+      {"id": 5442, "name": "Safes"}
+    ]},
+    {"id": 2915, "name": "Celebrations & holidays", "children": [
+      {"id": 2917, "name": "Banners, flags & bunting"},
+      {"id": 2918, "name": "Cards & envelopes"},
+      {"id": 2921, "name": "Gift wrap & bags"},
+      {"id": 2922, "name": "Holiday decor"},
+      {"id": 2923, "name": "Party decorations"},
+      {"id": 2924, "name": "Table decorations"},
+      {"id": 2925, "name": "Tree decorations"},
+      {"id": 2926, "name": "Wreaths"}
+    ]},
+    {"id": 3811, "name": "Tools & DIY", "children": [
+      {"id": 3875, "name": "Power tools"},
+      {"id": 3876, "name": "Hand tools"},
+      {"id": 3877, "name": "Measuring tools"},
+      {"id": 3878, "name": "Painting tools & accessories"},
+      {"id": 3879, "name": "Plumbing tools"},
+      {"id": 3880, "name": "Electrician's tools"},
+      {"id": 3881, "name": "Masonry tools"},
+      {"id": 3882, "name": "Tool accessories"},
+      {"id": 3883, "name": "Protective gear"},
+      {"id": 3884, "name": "Tool carrying & storage"},
+      {"id": 3885, "name": "Workshop & worksite equipment"},
+      {"id": 3886, "name": "Hardware"},
+      {"id": 3887, "name": "Smart home & security"}
+    ]},
+    {"id": 3812, "name": "Outdoor & garden", "children": [
+      {"id": 3888, "name": "Outdoor power tools"},
+      {"id": 3889, "name": "Outdoor power tool accessories"},
+      {"id": 3890, "name": "Outdoor hand tools"},
+      {"id": 3891, "name": "Pots, planters & accessories"},
+      {"id": 3892, "name": "Watering equipment"},
+      {"id": 3893, "name": "Outdoor & garden decor"},
+      {"id": 3894, "name": "Outdoor cooking & grilling"},
+      {"id": 3895, "name": "Spas, pools & equipment"},
+      {"id": 3896, "name": "Weather instruments"},
+      {"id": 3897, "name": "Snow removal tools"}
+    ]},
+    {"id": 3154, "name": "Furniture", "children": [
+      {"id": 3155, "name": "Beds"},
+      {"id": 3157, "name": "Chests of drawers & wardrobes"},
+      {"id": 3204, "name": "Outdoor furniture"},
+      {"id": 3159, "name": "Screens & room dividers"},
+      {"id": 3158, "name": "Seating"},
+      {"id": 3187, "name": "Storage furniture"},
+      {"id": 3160, "name": "Tables & desks"},
+      {"id": 3156, "name": "Trolleys & carts"}
+    ]},
+    {"id": 5106, "name": "Pet care", "children": [
+      {"id": 5107, "name": "Dogs"},
+      {"id": 5108, "name": "Cats"},
+      {"id": 5111, "name": "Small pets"},
+      {"id": 5112, "name": "Fish"},
+      {"id": 5110, "name": "Birds"},
+      {"id": 5109, "name": "Reptiles"}
+    ]}
+  ]},
+  {"id": 2994, "name": "Electronics", "children": [
+    {"id": 3002, "name": "Video games & consoles", "children": [
+      {"id": 3025, "name": "Consoles"},
+      {"id": 3026, "name": "Games"},
+      {"id": 3570, "name": "Controllers"},
+      {"id": 3571, "name": "Gaming headsets"},
+      {"id": 3575, "name": "Simulators"},
+      {"id": 3576, "name": "Virtual reality"},
+      {"id": 3024, "name": "Accessories"}
+    ]},
+    {"id": 3564, "name": "Computers & accessories", "children": [
+      {"id": 3580, "name": "Laptops"},
+      {"id": 3581, "name": "Desktop computers"},
+      {"id": 3582, "name": "Computer parts & components"},
+      {"id": 3583, "name": "Blank media"},
+      {"id": 3584, "name": "Computer accessories"},
+      {"id": 3585, "name": "Laptop accessories"},
+      {"id": 3586, "name": "Docking stations & USB hubs"},
+      {"id": 3587, "name": "Keyboards & accessories"},
+      {"id": 3588, "name": "Mice"},
+      {"id": 3589, "name": "Mouse pads"},
+      {"id": 3590, "name": "Monitors & accessories"},
+      {"id": 3591, "name": "Computer speakers"},
+      {"id": 3592, "name": "Computer microphones"},
+      {"id": 3593, "name": "Webcams"},
+      {"id": 3594, "name": "Networking devices"},
+      {"id": 3595, "name": "Printers & accessories"},
+      {"id": 3596, "name": "Scanners & accessories"},
+      {"id": 3597, "name": "Touch & stylus pads"}
+    ]},
+    {"id": 3565, "name": "Mobile phones & communication", "children": [
+      {"id": 3661, "name": "Mobile phones"},
+      {"id": 3662, "name": "Mobile phone parts & accessories"},
+      {"id": 3663, "name": "Landline phones"},
+      {"id": 3664, "name": "Fax machines"},
+      {"id": 3665, "name": "Radio communication"},
+      {"id": 3666, "name": "Dummy mobile phones"}
+    ]},
+    {"id": 3566, "name": "Audio, headphones & hi-fi", "children": [
+      {"id": 3678, "name": "Headphones & earbuds"},
+      {"id": 3679, "name": "Handheld music players"},
+      {"id": 3680, "name": "Portable radios"},
+      {"id": 3681, "name": "Portable speakers"},
+      {"id": 3682, "name": "Smart speakers"},
+      {"id": 3683, "name": "Home audio systems"},
+      {"id": 3686, "name": "Audio device accessories"},
+      {"id": 3687, "name": "Home audio & hi-fi parts"}
+    ]},
+    {"id": 3054, "name": "Cameras & accessories", "children": [
+      {"id": 3060, "name": "Cameras"},
+      {"id": 3061, "name": "Lenses"},
+      {"id": 3062, "name": "Flashes"},
+      {"id": 3063, "name": "Memory cards"},
+      {"id": 3067, "name": "Tripods & monopods"},
+      {"id": 3065, "name": "Stabilisers & mounts"},
+      {"id": 3715, "name": "Darkroom equipment"},
+      {"id": 3066, "name": "Studio equipment"},
+      {"id": 3716, "name": "Camera drones & accessories"},
+      {"id": 3059, "name": "Accessories"},
+      {"id": 3717, "name": "Camera replacement parts"},
+      {"id": 3064, "name": "Other photography equipment"}
+    ]},
+    {"id": 3567, "name": "Tablets, e-readers & accessories", "children": [
+      {"id": 3728, "name": "Tablets"},
+      {"id": 3729, "name": "e-Readers"},
+      {"id": 3730, "name": "Digital notepads"},
+      {"id": 3731, "name": "PDAs"},
+      {"id": 3732, "name": "Accessories"}
+    ]},
+    {"id": 3568, "name": "TV & home cinema", "children": [
+      {"id": 3738, "name": "Televisions"},
+      {"id": 3739, "name": "Projectors"},
+      {"id": 3740, "name": "Streaming devices"},
+      {"id": 3741, "name": "Television antennas"},
+      {"id": 3742, "name": "Satellite dishes"},
+      {"id": 3743, "name": "Video decoders"},
+      {"id": 3744, "name": "Television receivers"},
+      {"id": 3745, "name": "Home cinema systems"},
+      {"id": 3746, "name": "Blu-ray players"},
+      {"id": 3747, "name": "DVD players"},
+      {"id": 3748, "name": "VCRs"},
+      {"id": 3749, "name": "Other video playback devices"},
+      {"id": 3750, "name": "TV & home cinema accessories"}
+    ]},
+    {"id": 3569, "name": "Beauty & personal care electronics", "children": [
+      {"id": 3758, "name": "Hairstyling tools"},
+      {"id": 3759, "name": "Beauty tools"},
+      {"id": 3760, "name": "Shaving & hair removal"},
+      {"id": 3761, "name": "Massage tools"},
+      {"id": 3762, "name": "Electric dental & oral care"},
+      {"id": 3763, "name": "Nail care tools"},
+      {"id": 3764, "name": "Personal scales"}
+    ]},
+    {"id": 3004, "name": "Wearables", "children": [
+      {"id": 3035, "name": "Smartwatches"},
+      {"id": 3031, "name": "Fitness trackers"},
+      {"id": 3033, "name": "Smart glasses"},
+      {"id": 3034, "name": "Smart rings"},
+      {"id": 3032, "name": "Replacement bands"},
+      {"id": 3810, "name": "Smartwatch cases"}
+    ]},
+    {"id": 2995, "name": "Other devices & accessories", "children": [
+      {"id": 3788, "name": "3D printing & scanning"},
+      {"id": 3789, "name": "GPS & satellite navigation devices"},
+      {"id": 3052, "name": "Item finders"},
+      {"id": 3791, "name": "Luggage scales"},
+      {"id": 3005, "name": "Adaptors"},
+      {"id": 3006, "name": "Cables"},
+      {"id": 3008, "name": "Chargers"},
+      {"id": 3792, "name": "Power banks"},
+      {"id": 3793, "name": "Surge protectors & power strips"},
+      {"id": 3794, "name": "Batteries & power supplies"},
+      {"id": 3013, "name": "Other accessories"}
+    ]}
+  ]},
+  {"id": 2309, "name": "Books & Media", "children": [
+    {"id": 2312, "name": "Books", "children": [
+      {"id": 2319, "name": "Fiction"},
+      {"id": 2320, "name": "Non-fiction"},
+      {"id": 2318, "name": "Kids & young adults"},
+      {"id": 5425, "name": "Comics, manga & graphic novels"},
+      {"id": 5426, "name": "Textbooks & study materials"},
+      {"id": 5427, "name": "Colouring, puzzle & activity books"}
+    ]},
+    {"id": 5424, "name": "Magazines"},
+    {"id": 3036, "name": "Music", "children": [
+      {"id": 3038, "name": "Audio cassettes"},
+      {"id": 3039, "name": "CDs"},
+      {"id": 3040, "name": "MiniDiscs"},
+      {"id": 3041, "name": "Vinyl records"}
+    ]},
+    {"id": 3037, "name": "Video", "children": [
+      {"id": 3042, "name": "4K Blu-ray"},
+      {"id": 3043, "name": "Betamax"},
+      {"id": 3044, "name": "Blu-ray"},
+      {"id": 3045, "name": "DVD"},
+      {"id": 3046, "name": "HD DVD"},
+      {"id": 3047, "name": "LaserDisc"},
+      {"id": 3048, "name": "VHS"}
+    ]}
+  ]},
+  {"id": 4824, "name": "Hobbies & collectables", "children": [
+    {"id": 4874, "name": "Trading cards", "children": [
+      {"id": 4875, "name": "Single trading cards"},
+      {"id": 4876, "name": "Booster packs"},
+      {"id": 4877, "name": "Booster boxes"},
+      {"id": 4878, "name": "Card decks"},
+      {"id": 4879, "name": "Trading card lots"},
+      {"id": 4880, "name": "Uncut card sheets"}
+    ]},
+    {"id": 4881, "name": "Board games"},
+    {"id": 4882, "name": "Puzzles"},
+    {"id": 4883, "name": "Tabletop & miniature gaming"},
+    {"id": 4901, "name": "Memorabilia", "children": [
+      {"id": 4902, "name": "Sports memorabilia"},
+      {"id": 4903, "name": "Music memorabilia"},
+      {"id": 4904, "name": "Film & TV memorabilia"},
+      {"id": 4905, "name": "Other memorabilia"}
+    ]},
+    {"id": 4895, "name": "Coins & banknotes", "children": [
+      {"id": 4896, "name": "Banknotes"},
+      {"id": 4897, "name": "Coins"},
+      {"id": 4898, "name": "Lots & sets"},
+      {"id": 4899, "name": "Medals & tokens"},
+      {"id": 4900, "name": "Share certificates"}
+    ]},
+    {"id": 4888, "name": "Stamps", "children": [
+      {"id": 4889, "name": "Individual stamps"},
+      {"id": 4890, "name": "Stamp lots & sets"},
+      {"id": 4891, "name": "First day covers"},
+      {"id": 4892, "name": "Stamp catalogues & guides"},
+      {"id": 4893, "name": "Stamp tools & equipment"}
+    ]},
+    {"id": 4894, "name": "Postcards"},
+    {"id": 4825, "name": "Musical instruments & gear", "children": [
+      {"id": 4828, "name": "Guitars & bass guitars"},
+      {"id": 4826, "name": "Amps & pedals"},
+      {"id": 4827, "name": "Drums & percussion"},
+      {"id": 4830, "name": "Keyboards & synths"},
+      {"id": 4832, "name": "String instruments"},
+      {"id": 4834, "name": "Wind instruments"},
+      {"id": 4833, "name": "Studio & live sound gear"},
+      {"id": 5091, "name": "DJ gear"},
+      {"id": 4829, "name": "Karaoke gear"},
+      {"id": 4831, "name": "Music-making accessories"}
+    ]},
+    {"id": 5151, "name": "Arts & crafts", "children": [
+      {"id": 5152, "name": "Sewing, knitting & needlecraft"},
+      {"id": 5251, "name": "Painting"},
+      {"id": 5276, "name": "Drawing & sketching"},
+      {"id": 5293, "name": "Calligraphy"},
+      {"id": 5301, "name": "Jewellery-making"},
+      {"id": 5322, "name": "Papercraft"},
+      {"id": 5339, "name": "Die cutting"},
+      {"id": 5349, "name": "Candle making"},
+      {"id": 5357, "name": "Sculpting & pottery"},
+      {"id": 5372, "name": "Crafting supplies"},
+      {"id": 5401, "name": "Crafting tools"}
+    ]},
+    {"id": 4906, "name": "Collectables storage", "children": [
+      {"id": 4907, "name": "Albums & binders"},
+      {"id": 4908, "name": "Collectables storage boxes"},
+      {"id": 4909, "name": "Card sleeves"},
+      {"id": 4910, "name": "Card screwdowns"},
+      {"id": 4911, "name": "Deck boxes"},
+      {"id": 4912, "name": "Album & binder dividers"},
+      {"id": 4913, "name": "Album & binder refills"},
+      {"id": 4914, "name": "Puzzle mats"},
+      {"id": 4915, "name": "Other collectables storage"}
+    ]},
+    {"id": 4916, "name": "Gaming accessories", "children": [
+      {"id": 4917, "name": "Dice"},
+      {"id": 4918, "name": "Gaming stones & tokens"},
+      {"id": 4919, "name": "Gaming playmats"},
+      {"id": 4920, "name": "Other gaming accessories"}
+    ]}
+  ]},
+  {"id": 4332, "name": "Sports", "children": [
+    {"id": 4333, "name": "Cycling", "children": [
+      {"id": 4345, "name": "Bikes"},
+      {"id": 4347, "name": "Kids' bikes"},
+      {"id": 4348, "name": "Bike helmets"},
+      {"id": 4349, "name": "Cycling accessories & tools"},
+      {"id": 4350, "name": "Indoor cycling trainers"},
+      {"id": 4351, "name": "Bike trailers"},
+      {"id": 4352, "name": "Kids' bike seats"},
+      {"id": 4353, "name": "Bike parts"}
+    ]},
+    {"id": 4334, "name": "Fitness, running & yoga", "children": [
+      {"id": 4413, "name": "Exercise machines"},
+      {"id": 4414, "name": "Strength training"},
+      {"id": 4415, "name": "Running"},
+      {"id": 4416, "name": "Yoga & pilates equipment"},
+      {"id": 4417, "name": "Home fitness accessories"},
+      {"id": 4698, "name": "Water bottles"}
+    ]},
+    {"id": 4335, "name": "Outdoor sports", "children": [
+      {"id": 4626, "name": "Climbing & bouldering"},
+      {"id": 4652, "name": "Camping tents & sleeping gear"},
+      {"id": 4657, "name": "Camping stoves & cookware"},
+      {"id": 4658, "name": "Binoculars & scopes"},
+      {"id": 4659, "name": "Coolers"},
+      {"id": 4660, "name": "Hydration systems & packs"},
+      {"id": 4661, "name": "Camping furniture"},
+      {"id": 4662, "name": "Torches, headlamps & lanterns"},
+      {"id": 4663, "name": "Trekking poles"},
+      {"id": 4664, "name": "Compasses"},
+      {"id": 4665, "name": "Hiking backpacks"},
+      {"id": 4627, "name": "Fishing & hunting"},
+      {"id": 4666, "name": "Other outdoor sports accessories"}
+    ]},
+    {"id": 4336, "name": "Water sports", "children": [
+      {"id": 4758, "name": "Inflatable rafts"},
+      {"id": 4747, "name": "Swimming"},
+      {"id": 4759, "name": "Kayaks"},
+      {"id": 4760, "name": "Kitesurf boards"},
+      {"id": 4761, "name": "Skimboards"},
+      {"id": 4784, "name": "Stand-up paddle boards"},
+      {"id": 4762, "name": "Surfboards"},
+      {"id": 4763, "name": "Towable tubes"},
+      {"id": 4764, "name": "Wakeboards"},
+      {"id": 4765, "name": "Water skis"},
+      {"id": 4766, "name": "Personal flotation devices"},
+      {"id": 4767, "name": "Water sport helmets"},
+      {"id": 4768, "name": "Wetsuits, gloves & booties"},
+      {"id": 4769, "name": "Water sports accessories"}
+    ]},
+    {"id": 4337, "name": "Team sports", "children": [
+      {"id": 4485, "name": "Football"},
+      {"id": 4486, "name": "Basketball"},
+      {"id": 4488, "name": "Volleyball"},
+      {"id": 4489, "name": "Rugby"},
+      {"id": 4490, "name": "Practice & referee equipment"},
+      {"id": 4491, "name": "American football"},
+      {"id": 4492, "name": "Baseball & softball"},
+      {"id": 4487, "name": "Handball"},
+      {"id": 4493, "name": "Cricket"},
+      {"id": 4494, "name": "Field hockey"},
+      {"id": 4495, "name": "Floorball"},
+      {"id": 4496, "name": "Gaelic sports"},
+      {"id": 4497, "name": "Lacrosse"},
+      {"id": 4498, "name": "Netball"},
+      {"id": 5590, "name": "Australian rules"},
+      {"id": 4499, "name": "Other team sports equipment"}
+    ]},
+    {"id": 4338, "name": "Racket sports", "children": [
+      {"id": 4477, "name": "Tennis"},
+      {"id": 4478, "name": "Squash"},
+      {"id": 4479, "name": "Badminton"},
+      {"id": 4480, "name": "Racketball"},
+      {"id": 4481, "name": "Table tennis"},
+      {"id": 4482, "name": "Padel"},
+      {"id": 4483, "name": "Pickleball"},
+      {"id": 4484, "name": "Racket sport eye protection"}
+    ]},
+    {"id": 4339, "name": "Golf", "children": [
+      {"id": 4470, "name": "Golf accessories"},
+      {"id": 4471, "name": "Golf bags"},
+      {"id": 4472, "name": "Golf balls"},
+      {"id": 4473, "name": "Golf clubs"},
+      {"id": 4474, "name": "Golf gloves"},
+      {"id": 4475, "name": "Golf trolleys"},
+      {"id": 4476, "name": "Golf training equipment"}
+    ]},
+    {"id": 4340, "name": "Equestrian", "children": [
+      {"id": 4809, "name": "Body protectors"},
+      {"id": 4811, "name": "Riding gloves"},
+      {"id": 4810, "name": "Riding hats"},
+      {"id": 4812, "name": "Riding hat silks"},
+      {"id": 4742, "name": "Saddles & tack"}
+    ]},
+    {"id": 4341, "name": "Skateboards & scooters", "children": [
+      {"id": 4606, "name": "Longboards"},
+      {"id": 4607, "name": "Skateboards"},
+      {"id": 4818, "name": "Scooters"},
+      {"id": 4608, "name": "Skate helmets"},
+      {"id": 4609, "name": "Skate pads"},
+      {"id": 4610, "name": "Skate parts & accessories"},
+      {"id": 4611, "name": "Skateboard parts & accessories"}
+    ]},
+    {"id": 4342, "name": "Boxing & martial arts", "children": [
+      {"id": 4616, "name": "Boxing & martial arts head protection"},
+      {"id": 4617, "name": "Boxing & martial arts body protection"},
+      {"id": 4618, "name": "Punching & kicking pads"},
+      {"id": 4619, "name": "Boxing & martial arts gloves"},
+      {"id": 4620, "name": "Hand wraps"},
+      {"id": 4621, "name": "Martial arts belts"},
+      {"id": 4622, "name": "Heavy punching bags"},
+      {"id": 4623, "name": "Punching bag stands"},
+      {"id": 4624, "name": "Speed punching bags"},
+      {"id": 4625, "name": "Other martial arts equipment"}
+    ]},
+    {"id": 4343, "name": "Casual sports & games", "children": [
+      {"id": 4682, "name": "Boules & other games"},
+      {"id": 4683, "name": "Darts equipment"},
+      {"id": 4684, "name": "Flying discs & disc golf"},
+      {"id": 4685, "name": "Outdoor trampolines"},
+      {"id": 4686, "name": "Playground balls"},
+      {"id": 4687, "name": "Pool & snooker"},
+      {"id": 4688, "name": "Roundnet & spikeball"},
+      {"id": 4690, "name": "Table football"},
+      {"id": 4689, "name": "Tenpin bowling"}
+    ]},
+    {"id": 4344, "name": "Winter sports", "children": [
+      {"id": 4713, "name": "Ski equipment"},
+      {"id": 4714, "name": "Snowboard equipment"},
+      {"id": 4715, "name": "Ice hockey"},
+      {"id": 4716, "name": "Figure skating accessories"},
+      {"id": 4717, "name": "Sledging"},
+      {"id": 4718, "name": "Snowshoes"},
+      {"id": 4719, "name": "Gaiters"},
+      {"id": 4720, "name": "Ski goggles"},
+      {"id": 4721, "name": "Winter sports helmets"}
+    ]}
+  ]}
+]

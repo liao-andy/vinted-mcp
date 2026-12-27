@@ -4,7 +4,7 @@ import { HttpAuth } from "../auth/http-auth";
 import { PlaywrightAuth } from "../auth/playwright-auth";
 import { ProfileAuth, hasProfile, loginHint } from "../auth/profile-auth";
 import { TokenCache } from "../auth/token-cache";
-import { getBaseUrl } from "../models/country";
+import { getBaseUrl, getCountry } from "../models/country";
 import {
   buildFavouriteToggleUrl,
   buildItemPageUrl,
@@ -13,14 +13,29 @@ import {
   buildUserUrl,
   buildWardrobeUrl
 } from "./endpoints";
+import { getEuroRates } from "./exchange-rates";
 import { RateLimiter } from "./rate-limiter";
 import { parseItem, parseSearchResponse, parseSeller, parseSellerProfile } from "../parsers/response-parser";
-import type { AuthSession, ClientOptions, SearchParams } from "../types";
-import { getRandomUserAgent, getBrowserHeaders, runtimeRequire } from "../auth/utils";
+import type { AuthMode, AuthSession, ClientOptions, SearchParams, VintedLimiters } from "../types";
+import { fetchAsBrowser, getBrowserHeaders, runtimeRequire } from "../auth/utils";
+
+/** Vinted refuses the 16th item page in a minute, and all others until that minute is over. */
+const ITEM_PAGE_LIMITS = { maxConcurrency: 3, maxPerWindow: 14, windowMs: 61_000, maxQueued: 42 };
+/** For when Vinted says "too many" without saying how long to wait. Three times this outlasts the minute. */
+const QUOTA_PAUSE_MS = 21_000;
+const REQUEST_TIMEOUT_MS = 20_000;
 
 interface RequestOptions {
   method?: string;
   body?: unknown;
+  /** An item's web page instead of the API. */
+  itemPage?: boolean;
+}
+
+interface Answer {
+  ok: boolean;
+  status: number;
+  text: string;
 }
 
 export class VintedAPIClient {
@@ -28,10 +43,12 @@ export class VintedAPIClient {
   private readonly httpAuth: HttpAuth;
   private readonly envAuth: EnvAuth;
   private readonly profileAuth = new ProfileAuth();
-  private readonly rateLimiter: RateLimiter;
+  /** Vinted counts per machine, so all clients on it should share these. */
+  readonly limiters: VintedLimiters;
   private readonly maxRetries: number;
   private readonly proxies: string[];
-  private readonly authMode: "http" | "playwright" | "env";
+  private readonly authMode: AuthMode;
+  private readonly fixedSession: AuthSession | null;
   private cookieFactory: CookieFactory | null = null;
   private playwrightAuth: PlaywrightAuth | null;
   private consecutiveFailures = 0;
@@ -47,17 +64,26 @@ export class VintedAPIClient {
 
   constructor(options: ClientOptions = {}) {
     this.authMode = options.authMode || "http";
+    this.fixedSession = options.session || null;
     this.proxies = options.proxies || (options.proxyUrl ? [options.proxyUrl] : []);
     this.httpAuth = new HttpAuth(this.tokenCache, this.proxies.length > 0 ? this.proxies[0] : undefined);
     this.envAuth = new EnvAuth(new TokenCache());
-    this.rateLimiter = new RateLimiter(options.maxConcurrency || 5, options.requestDelayMs || 500, options.jitterMs || 300);
-    this.maxRetries = options.maxRetries || 3;
+    this.limiters = options.limiters || {
+      requests: new RateLimiter({
+        maxConcurrency: options.maxConcurrency || 5,
+        delayMs: options.requestDelayMs || 500,
+        jitterMs: options.jitterMs || 300
+      }),
+      itemPages: new RateLimiter(ITEM_PAGE_LIMITS)
+    };
+    this.maxRetries = options.maxRetries ?? 3;
 
     if (this.authMode === "playwright") {
       this.cookieFactory = new CookieFactory(this.tokenCache);
     }
 
-    this.playwrightAuth = new PlaywrightAuth(new TokenCache(15 * 60 * 1000));
+    this.playwrightAuth =
+      this.fixedSession || this.authMode === "anonymous" ? null : new PlaywrightAuth(new TokenCache(15 * 60 * 1000));
   }
 
   async searchItems(params: SearchParams) {
@@ -72,59 +98,20 @@ export class VintedAPIClient {
    * which is still alive.
    */
   async getItem(id: number, country: string) {
-    try {
-      const item = await this.scrapeItemPage(id, country);
+    const item = await this.scrapeItemPage(id, country);
 
-      if (item.seller.id) {
-        try {
-          const userData = await this.makeRequest(buildUserUrl(item.seller.id, country), country);
-          item.seller = parseSeller(userData.user || userData, country);
-        } catch (error: any) {
-          console.warn(`[vinted-core] Seller lookup failed for item ${id}: ${error?.message || error}`);
-        }
+    if (item.seller.id) {
+      try {
+        const userData = await this.makeRequest(buildUserUrl(item.seller.id, country), country);
+        item.seller = parseSeller(userData.user || userData, country);
+      } catch (error: any) {
+        console.warn(`[vinted-core] Seller lookup failed for item ${id}: ${error?.message || error}`);
+        // Leave out what is unknown, rather than claiming a seller without ratings.
+        item.seller = { id: item.seller.id, profileUrl: item.seller.profileUrl };
       }
-
-      return item;
-    } catch (error: any) {
-      console.warn(`[vinted-core] Item page scrape failed for ${id}: ${error?.message || error}`);
     }
 
-    return {
-      id,
-      url: buildItemPageUrl(id, country),
-      title: "",
-      description: "(All fetch methods failed)",
-      price: 0,
-      currency: "EUR",
-      originalPrice: null,
-      country,
-      brand: null,
-      brandId: null,
-      category: null,
-      categoryId: null,
-      size: null,
-      condition: null,
-      color: null,
-      photos: [],
-      favouriteCount: 0,
-      viewCount: 0,
-      isSold: false,
-      soldAt: null,
-      createdAt: "",
-      updatedAt: "",
-      seller: {
-        id: 0,
-        username: "",
-        rating: null,
-        ratingCount: 0,
-        itemCount: 0,
-        followerCount: 0,
-        lastSeenAt: null,
-        country,
-        profileUrl: ""
-      },
-      scrapedAt: new Date().toISOString()
-    };
+    return item;
   }
 
   async getSeller(id: number, country: string) {
@@ -135,15 +122,16 @@ export class VintedAPIClient {
     const fetchSellerData = async (requestFn: (url: string, country: string) => Promise<any>) => {
       const [userData, feedbackData, itemsData] = await Promise.all([
         requestFn(userUrl, country),
-        requestFn(feedbacksUrl, country).catch(() => ({ user_feedbacks: [] })),
-        requestFn(wardrobeUrl, country).catch(() => ({ items: [] }))
+        // null rather than an empty list: "could not be read" is not "has none".
+        requestFn(feedbacksUrl, country).catch(() => null),
+        requestFn(wardrobeUrl, country).catch(() => null)
       ]);
 
-      const items = (itemsData.items || []).map((item: any) => parseItem(item, country));
+      const items = itemsData && (itemsData.items || []).map((item: any) => parseItem(item, country));
 
       const raw = userData.user || userData;
       const profile = parseSellerProfile(raw, country);
-      const reviews = (feedbackData.user_feedbacks || []).map((feedback: any) => ({
+      const reviews = feedbackData && (feedbackData.user_feedbacks || []).map((feedback: any) => ({
         rating: feedback.rating,
         comment: feedback.feedback || "",
         createdAt: feedback.created_at_ts || null
@@ -160,37 +148,9 @@ export class VintedAPIClient {
       }
     }
 
-    try {
-      return await fetchSellerData((url, c) => this.makeRequest(url, c));
-    } catch (error: any) {
-      if (String(error?.message || "").includes("403") || String(error?.message || "").includes("Cloudflare")) {
-        console.warn(`[vinted-core] Seller profile Cloudflare-blocked for ${id}, returning partial data`);
-        return {
-          id,
-          username: "",
-          profileUrl: `${getBaseUrl(country)}/member/${id}`,
-          rating: null,
-          ratingCount: 0,
-          itemCount: 0,
-          soldItemCount: 0,
-          followerCount: 0,
-          followingCount: 0,
-          country,
-          city: null,
-          lastSeenAt: null,
-          createdAt: null,
-          verifications: { email: false, phone: false, facebook: false, google: false },
-          reviews: [],
-          items: [],
-          scrapedAt: new Date().toISOString()
-        };
-      }
-
-      throw error;
-    }
+    return fetchSellerData((url, c) => this.makeRequest(url, c));
   }
 
-  /** Needs a logged-in session; Vinted returns an empty wardrobe to anonymous callers. */
   async getSellerItems(id: number, country: string, perPage = 24) {
     const data = await this.makeRequest(buildWardrobeUrl(id, country, 1, perPage), country);
     return (data.items || []).map((item: any) => parseItem(item, country));
@@ -210,10 +170,12 @@ export class VintedAPIClient {
       maxPrice: number;
       itemCount: number;
       currency: string;
+      /** Null when there is no exchange rate for the currency. */
+      avgPriceEur: number | null;
     }> = [];
 
     const results = await Promise.allSettled(
-      countries.map(async (country) => {
+      [...new Set(countries)].map(async (country) => {
         const searchResult = await this.searchItems({
           query,
           country,
@@ -250,11 +212,18 @@ export class VintedAPIClient {
         minPrice: prices[0],
         maxPrice: prices[prices.length - 1],
         itemCount: items.length,
-        currency: items[0].currency
+        currency: items[0].currency,
+        avgPriceEur: null
       });
     }
 
-    const validComparisons = comparisons.filter((comparison) => comparison.avgPrice > 0);
+    const rates = comparisons.some(({ currency }) => currency !== "EUR") ? await getEuroRates() : { EUR: 1 };
+    for (const comparison of comparisons) {
+      const rate = rates[comparison.currency];
+      comparison.avgPriceEur = rate ? Math.round((comparison.avgPrice / rate) * 100) / 100 : null;
+    }
+
+    const validComparisons = comparisons.filter((comparison) => comparison.avgPriceEur > 0);
 
     let bestBuyCountry = validComparisons[0]?.country || "";
     let bestSellCountry = validComparisons[0]?.country || "";
@@ -262,12 +231,12 @@ export class VintedAPIClient {
     let maxAvg = 0;
 
     for (const comparison of validComparisons) {
-      if (comparison.avgPrice < minAvg) {
-        minAvg = comparison.avgPrice;
+      if (comparison.avgPriceEur < minAvg) {
+        minAvg = comparison.avgPriceEur;
         bestBuyCountry = comparison.country;
       }
-      if (comparison.avgPrice > maxAvg) {
-        maxAvg = comparison.avgPrice;
+      if (comparison.avgPriceEur > maxAvg) {
+        maxAvg = comparison.avgPriceEur;
         bestSellCountry = comparison.country;
       }
     }
@@ -291,7 +260,8 @@ export class VintedAPIClient {
    * liking an already-liked item would otherwise unlike it.
    */
   async setFavourite(itemId: number, country: string, liked: boolean) {
-    const key = country.toLowerCase();
+    // Every site shows the same items, so a signed-in user can stay on their own.
+    const key = (this.fixedSession?.country ?? country).toLowerCase();
     const url = buildItemPageUrl(itemId, key);
 
     try {
@@ -299,7 +269,12 @@ export class VintedAPIClient {
       // with the logged-in session. The toggle endpoint would otherwise unlike
       // an item that is already liked.
       const html = await this.fetchItemPage(itemId, key);
-      const likedMatch = html.match(/\\"is_favourite\\":(true|false)/);
+      if (html.includes('\\"isLoggedIn\\":false')) {
+        throw new Error("user_login_required");
+      }
+
+      // favourite_count comes first for the item; the seller has an is_favourite too.
+      const likedMatch = html.match(/\\"favourite_count\\":\d+,\\"is_favourite\\":(true|false)/);
       if (!likedMatch) {
         throw new Error("Could not read the item's current favourite state from the item page");
       }
@@ -324,8 +299,9 @@ export class VintedAPIClient {
       };
     } catch (error: any) {
       const message = String(error?.message || error);
-      if (message.includes("401") || message.includes("403")) {
-        throw new Error(`${loginHint(key)} (${message})`);
+      if (/API error: 40[13] \w|user_login_required/.test(message)) {
+        const hint = this.fixedSession ? "Vinted did not accept the signed-in session. Sign in again." : loginHint(key);
+        throw new Error(`${hint} (${message})`);
       }
       throw error;
     }
@@ -341,8 +317,13 @@ export class VintedAPIClient {
     this.envAuth.clear();
   }
 
+  /** A visitor's session works on every site, so anonymous lookups share one. */
+  private sessionKey(country: string): string {
+    return this.authMode === "anonymous" ? "fr" : country.toLowerCase();
+  }
+
   private async getSession(country: string): Promise<AuthSession> {
-    const key = country.toLowerCase();
+    const key = this.sessionKey(country);
     const existing = this.sessionLocks.get(key);
     if (existing) {
       return existing;
@@ -356,6 +337,14 @@ export class VintedAPIClient {
   }
 
   private async createSession(country: string): Promise<AuthSession> {
+    if (this.fixedSession) {
+      return this.fixedSession;
+    }
+
+    if (this.authMode === "anonymous") {
+      return this.httpAuth.createSession(country);
+    }
+
     if (this.authMode === "env") {
       return this.envAuth.createSession(country);
     }
@@ -379,129 +368,180 @@ export class VintedAPIClient {
     return this.httpAuth.createSession(country);
   }
 
-  private async makeRequest(url: string, country: string, options: RequestOptions = {}, retryCount = 0): Promise<any> {
-    const key = country.toLowerCase();
+  private async makeRequest(url: string, country: string, options: RequestOptions = {}): Promise<any> {
+    const answer = await this.send(url, country, options);
+    const data = parseJsonBody(answer.text);
+    if (!answer.ok) {
+      // Only an answer from the API itself has a code. Cloudflare's refusals don't.
+      throw new Error(`Vinted API error: ${answer.status}${data?.message_code ? ` ${data.message_code}` : ""}`);
+    }
+    return data;
+  }
+
+  private async fetchItemPage(id: number, country: string): Promise<string> {
+    const answer = await this.send(buildItemPageUrl(id, country), country, { itemPage: true });
+    if (answer.status === 404) {
+      throw new Error(`Vinted has no item ${id} (any more).`);
+    }
+    if (!answer.ok) {
+      throw new Error(`Vinted refused to show item ${id} just now (${answer.status}). Trying again often works.`);
+    }
+    return answer.text;
+  }
+
+  /** Sends a request, and repeats it while that may help. Gives Vinted's last answer, even if that is a refusal. */
+  private async send(url: string, country: string, options: RequestOptions, retryCount = 0): Promise<Answer> {
+    const sessionKey = this.sessionKey(country);
 
     if (this.consecutiveFailures >= VintedAPIClient.MAX_CONSECUTIVE_FAILURES) {
-      if (Date.now() < this.cooldownUntil) {
-        await sleep(this.cooldownUntil - Date.now());
-      } else {
-        this.cooldownUntil = Date.now() + VintedAPIClient.LONG_COOLDOWN_MS;
-        this.rateLimiter.pause(VintedAPIClient.LONG_COOLDOWN_MS);
-        console.warn(
-          `[vinted-core] ${VintedAPIClient.MAX_CONSECUTIVE_FAILURES} consecutive failures, cooling down ${VintedAPIClient.LONG_COOLDOWN_MS}ms before retrying`
-        );
-        await sleep(VintedAPIClient.LONG_COOLDOWN_MS);
-      }
+      this.cooldownUntil = Date.now() + VintedAPIClient.LONG_COOLDOWN_MS;
       this.consecutiveFailures = 0;
-      this.tokenCache.invalidate(key);
-      this.sessionRequestCount.set(key, 0);
+      this.tokenCache.invalidate(sessionKey);
+      this.sessionRequestCount.set(sessionKey, 0);
+      console.warn(
+        `[vinted-core] ${VintedAPIClient.MAX_CONSECUTIVE_FAILURES} consecutive failures, cooling down ${VintedAPIClient.LONG_COOLDOWN_MS}ms before retrying`
+      );
     }
 
-    const currentCount = this.sessionRequestCount.get(key) || 0;
+    if (Date.now() < this.cooldownUntil) {
+      const minutes = Math.ceil((this.cooldownUntil - Date.now()) / 60_000);
+      throw new Error(`Vinted keeps refusing requests from this machine. Try again in ${minutes} min.`);
+    }
+
+    const currentCount = this.sessionRequestCount.get(sessionKey) || 0;
     if (currentCount >= VintedAPIClient.MAX_REQUESTS_PER_SESSION) {
-      this.tokenCache.invalidate(key);
-      this.sessionRequestCount.set(key, 0);
+      this.tokenCache.invalidate(sessionKey);
+      this.sessionRequestCount.set(sessionKey, 0);
     }
 
-    const session = await this.getSession(key);
-    this.sessionRequestCount.set(key, (this.sessionRequestCount.get(key) || 0) + 1);
-
-    const cookieHeader = Object.entries(session.cookies)
-      .map(([k, value]) => `${k}=${value}`)
-      .join("; ");
-
-    const ua = getRandomUserAgent();
-    const baseUrl = getBaseUrl(key);
-    const headers: Record<string, string> = {
-      ...getBrowserHeaders(ua),
-      Cookie: cookieHeader,
-      "X-CSRF-Token": session.csrfToken,
-      Referer: `${baseUrl}/`,
-      Origin: baseUrl
-    };
-
-    if (session.accessToken) {
-      headers.Authorization = `Bearer ${session.accessToken}`;
-    }
-
+    let session: AuthSession | undefined;
     try {
-      const fetchOptions: Record<string, unknown> = {
-        headers,
-        redirect: "follow",
-        method: options.method || "GET"
-      };
-
-      if (options.body !== undefined) {
-        headers["Content-Type"] = "application/json";
-        fetchOptions.body = JSON.stringify(options.body);
+      session = await this.getSession(country);
+    } catch (error) {
+      // Item pages are public, so they can do without.
+      if (!options.itemPage) {
+        throw error;
       }
+    }
+    this.sessionRequestCount.set(sessionKey, (this.sessionRequestCount.get(sessionKey) || 0) + 1);
 
+    const method = options.method || "GET";
+    const onlyReads = method === "GET";
+    const limiter = options.itemPage ? this.limiters.itemPages : this.limiters.requests;
+
+    let response: Response;
+    let answer: Answer;
+    try {
       const dispatcher = this.getProxyDispatcher();
-      if (dispatcher) {
-        fetchOptions.dispatcher = dispatcher;
-      }
+      const attempt = (userAgent: string) =>
+        this.limiters.requests.execute(() =>
+          fetch(url, {
+            method,
+            redirect: "follow",
+            headers: this.buildHeaders(userAgent, country, session, options),
+            ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            ...(dispatcher ? { dispatcher } : {})
+          } as RequestInit)
+        );
 
-      const response = await this.rateLimiter.execute(() => fetch(url, fetchOptions as RequestInit));
-
-      if (response.ok) {
-        this.consecutiveFailures = 0;
-        return parseJsonBody(await response.text());
-      }
-
-      const status = response.status;
-      const retriable = status === 401 || status === 403 || status === 429 || status === 503;
-
-      if (retriable && retryCount < this.maxRetries) {
-        this.tokenCache.invalidate(key);
-        this.sessionRequestCount.set(key, 0);
-
-        if (this.authMode === "env" && status === 401) {
-          this.envAuth.invalidate(key);
-        }
-
-        if (status === 401 || status === 403) {
-          this.profileAuth.invalidate(key);
-        }
-
-        let pauseMs = 0;
-        if (status === 401) {
-          // First 401 likely just an expired token; don't penalize backoff yet.
-          pauseMs = retryCount === 0 ? 250 : this.computeBackoff(retryCount);
-          if (retryCount > 0) {
-            this.consecutiveFailures += 1;
-          }
-        } else {
-          this.consecutiveFailures += 1;
-          const retryAfter = parseRetryAfter(response.headers.get("retry-after"));
-          pauseMs = retryAfter ?? this.computeBackoff(this.consecutiveFailures);
-        }
-
-        const body = await response.text().catch(() => "");
-        if (this.looksLikeCloudflare(response, body) && this.cookieFactory) {
-          await this.cookieFactory.createSession(key).catch(() => undefined);
-        }
-
-        if (pauseMs > 0) {
-          this.rateLimiter.pause(pauseMs);
-          await sleep(pauseMs);
-        }
-
-        return this.makeRequest(url, key, options, retryCount + 1);
-      }
-
-      throw new Error(`Vinted API error: ${status} ${response.statusText}`);
+      response = await fetchAsBrowser((userAgent) =>
+        options.itemPage ? this.limiters.itemPages.execute(() => attempt(userAgent)) : attempt(userAgent)
+      );
+      answer = { ok: response.ok, status: response.status, text: await response.text() };
     } catch (error: any) {
-      if (retryCount < this.maxRetries && (error instanceof TypeError || error?.code === "ECONNRESET" || error?.code === "ETIMEDOUT")) {
+      // After a lost connection nobody knows whether a change got through, so only reads are repeated.
+      if (onlyReads && retryCount < this.maxRetries && isConnectionError(error)) {
         this.consecutiveFailures += 1;
         const pauseMs = this.computeBackoff(retryCount + 1);
-        this.rateLimiter.pause(pauseMs);
+        limiter.pause(pauseMs);
         await sleep(pauseMs);
-        return this.makeRequest(url, key, options, retryCount + 1);
+        return this.send(url, country, options, retryCount + 1);
       }
 
       throw error;
     }
+
+    if (answer.ok) {
+      this.consecutiveFailures = 0;
+      return answer;
+    }
+
+    const { status } = answer;
+    const mayWorkLater =
+      status === 429 ||
+      (status >= 500 && onlyReads) ||
+      // A new anonymous session may be welcome. There is no other session for a signed-in user.
+      ((status === 401 || status === 403) && !this.fixedSession);
+    if (!mayWorkLater || retryCount >= this.maxRetries) {
+      return answer;
+    }
+
+    let pauseMs = 0;
+    if (status === 429) {
+      // Being asked to slow down is not a failure, so it doesn't count towards the cool-down.
+      pauseMs = parseRetryAfter(response.headers.get("retry-after")) ?? QUOTA_PAUSE_MS;
+    } else {
+      this.tokenCache.invalidate(sessionKey);
+      this.sessionRequestCount.set(sessionKey, 0);
+
+      if (this.authMode === "env" && status === 401) {
+        this.envAuth.invalidate(sessionKey);
+      }
+
+      if (status === 401 || status === 403) {
+        this.profileAuth.invalidate(sessionKey);
+      }
+
+      if (status === 401) {
+        // First 401 likely just an expired token; don't penalize backoff yet.
+        pauseMs = retryCount === 0 ? 250 : this.computeBackoff(retryCount);
+        if (retryCount > 0) {
+          this.consecutiveFailures += 1;
+        }
+      } else {
+        this.consecutiveFailures += 1;
+        pauseMs = parseRetryAfter(response.headers.get("retry-after")) ?? this.computeBackoff(this.consecutiveFailures);
+      }
+
+      if (this.looksLikeCloudflare(response, answer.text) && this.cookieFactory) {
+        await this.cookieFactory.createSession(sessionKey).catch(() => undefined);
+      }
+    }
+
+    console.warn(`[vinted-core] ${status} from ${new URL(url).pathname}, trying again in ${pauseMs} ms`);
+    limiter.pause(pauseMs);
+    await sleep(pauseMs);
+    return this.send(url, country, options, retryCount + 1);
+  }
+
+  private buildHeaders(
+    userAgent: string,
+    country: string,
+    session: AuthSession | undefined,
+    options: RequestOptions
+  ): Record<string, string> {
+    const cookie = Object.entries(session?.cookies || {})
+      .map(([name, value]) => `${name}=${value}`)
+      .join("; ");
+
+    if (options.itemPage) {
+      return { "User-Agent": userAgent, Accept: "text/html,application/xhtml+xml", ...(cookie ? { Cookie: cookie } : {}) };
+    }
+
+    const baseUrl = getBaseUrl(country);
+    return {
+      ...getBrowserHeaders(userAgent),
+      Cookie: cookie,
+      "X-CSRF-Token": session?.csrfToken || "",
+      // Picks the catalogue, language and currency. The hostname does not: without
+      // this header Vinted answers every country as if it were France.
+      Locale: getCountry(country).locale,
+      Referer: `${baseUrl}/`,
+      Origin: baseUrl,
+      ...(session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {}),
+      ...(options.body === undefined ? {} : { "Content-Type": "application/json" })
+    };
   }
 
   private computeBackoff(attempt: number): number {
@@ -538,6 +578,7 @@ export class VintedAPIClient {
       "Accept-Language": "en-US,en;q=0.9",
       Cookie: cookieHeader,
       "X-CSRF-Token": session.csrfToken,
+      Locale: getCountry(country).locale,
       Referer: `${getBaseUrl(country)}/`,
       Origin: getBaseUrl(country)
     };
@@ -546,7 +587,7 @@ export class VintedAPIClient {
       headers.Authorization = `Bearer ${session.accessToken}`;
     }
 
-    const response = await this.rateLimiter.execute(() =>
+    const response = await this.limiters.requests.execute(() =>
       fetch(url, {
         headers,
         redirect: "follow"
@@ -565,38 +606,6 @@ export class VintedAPIClient {
     }
 
     throw new Error(`Vinted API error (playwright): ${response.status} ${response.statusText}`);
-  }
-
-  private async fetchItemPage(id: number, country: string): Promise<string> {
-    const dispatcher = this.getProxyDispatcher();
-
-    let cookieHeader = "";
-    try {
-      const session = await this.getSession(country);
-      cookieHeader = Object.entries(session.cookies)
-        .map(([key, value]) => `${key}=${value}`)
-        .join("; ");
-    } catch {
-      // Item pages load anonymously; a session is a nice-to-have, not required.
-    }
-
-    const response = await this.rateLimiter.execute(() =>
-      fetch(buildItemPageUrl(id, country), {
-        headers: {
-          "User-Agent": getRandomUserAgent(),
-          Accept: "text/html,application/xhtml+xml",
-          ...(cookieHeader ? { Cookie: cookieHeader } : {})
-        },
-        redirect: "follow",
-        ...(dispatcher ? { dispatcher } : {})
-      } as RequestInit)
-    );
-
-    if (!response.ok) {
-      throw new Error(`Item page fetch failed: ${response.status} ${response.statusText}`);
-    }
-
-    return response.text();
   }
 
   /**
@@ -709,6 +718,10 @@ function parseJsonBody(text: string): any {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isConnectionError(error: any): boolean {
+  return error instanceof TypeError || error?.name === "TimeoutError" || ["ECONNRESET", "ETIMEDOUT"].includes(error?.code);
 }
 
 function parseRetryAfter(header: string | null): number | null {

@@ -1,7 +1,7 @@
 import { TokenCache } from "./token-cache";
 import { getBaseUrl, getCountry } from "../models/country";
 import type { AuthSession } from "../types";
-import { defaultDesktopUserAgent, runtimeRequire } from "./utils";
+import { currentUserAgent, runtimeRequire } from "./utils";
 
 type OptionalChromium = {
   use?: (plugin: unknown) => void;
@@ -28,7 +28,7 @@ export class CookieFactory {
 
     try {
       const context = await browser.newContext({
-        userAgent: defaultDesktopUserAgent(),
+        userAgent: currentUserAgent(),
         locale: countryInfo.language,
         viewport: { width: 1920, height: 1080 }
       });

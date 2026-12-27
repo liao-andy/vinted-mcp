@@ -19,6 +19,8 @@ import { getTrendingTool, handleGetTrending } from "./tools/get-trending";
 import { handleLikeItem, likeItemTool } from "./tools/like-item";
 import { handleSearchItems, searchItemsTool } from "./tools/search-items";
 import { VintedAPIClient } from "./vinted-core";
+import { createAccountSession } from "./vinted-core/auth/vinted-oauth";
+import type { ClientOptions } from "./vinted-core/types";
 
 const TOOLS = [searchItemsTool, getItemTool, getSellerTool, comparePricesTool, getTrendingTool, likeItemTool];
 const RESOURCES = [countriesResource, categoriesResource];
@@ -108,11 +110,19 @@ const PROMPTS = [
   }
 ];
 
-export function createServer(): Server {
+export interface VintedClients {
+  /** Answers the lookups. */
+  lookups: VintedAPIClient;
+  /** Acts for the user. Undefined when nobody is signed in. */
+  account: VintedAPIClient | undefined;
+}
+
+export function createServer({ lookups, account }: VintedClients): Server {
   const server = new Server(
     {
       name: "vinted-mcp",
-      version: "1.0.1"
+      version: "1.0.1",
+      websiteUrl: "https://github.com/liao-andy/vinted-mcp"
     },
     {
       capabilities: {
@@ -123,23 +133,6 @@ export function createServer(): Server {
     }
   );
 
-  let client: VintedAPIClient | null = null;
-
-  function getClient(): VintedAPIClient {
-    if (!client) {
-      const runtime = getRuntimeConfig();
-      client = new VintedAPIClient({
-        authMode: runtime.authMode,
-        proxyUrl: runtime.proxyUrl,
-        maxConcurrency: runtime.maxConcurrency,
-        requestDelayMs: runtime.requestDelayMs,
-        maxRetries: runtime.maxRetries
-      });
-    }
-
-    return client;
-  }
-
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: TOOLS
   }));
@@ -147,29 +140,31 @@ export function createServer(): Server {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name } = request.params;
     const args = request.params.arguments || {};
-    const apiClient = getClient();
 
     try {
       let result: string;
 
       switch (name) {
         case "search_items":
-          result = await handleSearchItems(apiClient, args);
+          result = await handleSearchItems(lookups, args);
           break;
         case "get_item":
-          result = await handleGetItem(apiClient, args);
+          result = await handleGetItem(lookups, args);
           break;
         case "get_seller":
-          result = await handleGetSeller(apiClient, args);
+          result = await handleGetSeller(lookups, args);
           break;
         case "compare_prices":
-          result = await handleComparePrices(apiClient, args);
+          result = await handleComparePrices(lookups, args);
           break;
         case "get_trending":
-          result = await handleGetTrending(apiClient, args);
+          result = await handleGetTrending(lookups, args);
           break;
         case "like_item":
-          result = await handleLikeItem(apiClient, args);
+          if (!account) {
+            throw new Error("Sign in to Vinted first.");
+          }
+          result = await handleLikeItem(account, args);
           break;
         default:
           throw new Error(`Unknown tool: ${name}`);
@@ -197,7 +192,6 @@ export function createServer(): Server {
 
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const { uri } = request.params;
-    const apiClient = getClient();
 
     switch (uri) {
       case "vinted://countries":
@@ -228,7 +222,7 @@ export function createServer(): Server {
     if (itemMatch) {
       const country = itemMatch[1].toLowerCase();
       const itemId = Number.parseInt(itemMatch[2], 10);
-      const item = await apiClient.getItem(itemId, country);
+      const item = await lookups.getItem(itemId, country);
       return {
         contents: [
           {
@@ -244,7 +238,7 @@ export function createServer(): Server {
     if (sellerMatch) {
       const country = sellerMatch[1].toLowerCase();
       const sellerId = Number.parseInt(sellerMatch[2], 10);
-      const seller = await apiClient.getSeller(sellerId, country);
+      const seller = await lookups.getSeller(sellerId, country);
       return {
         contents: [
           {
@@ -260,7 +254,7 @@ export function createServer(): Server {
     if (searchMatch) {
       const country = searchMatch[1].toLowerCase();
       const query = decodeURIComponent(searchMatch[2]);
-      const result = await apiClient.searchItems({
+      const result = await lookups.searchItems({
         query,
         country,
         page: 1,
@@ -433,7 +427,8 @@ export async function startServer(): Promise<void> {
   const mode = (process.env.VINTED_MCP_TRANSPORT || "stdio").toLowerCase();
 
   if (mode === "http" || mode === "tcp") {
-    const cleanup = await startHttpTransports();
+    const publicUrl = process.env.VINTED_MCP_PUBLIC_URL?.trim();
+    const cleanup = publicUrl ? await startPublicHttp(publicUrl) : await startHttpTransports();
 
     process.on?.("SIGINT", async () => {
       await cleanup();
@@ -445,7 +440,7 @@ export async function startServer(): Promise<void> {
       process.exit?.(0);
     });
   } else {
-    const server = createServer();
+    const server = createServer(createLocalClients());
     const transport = new StdioServerTransport();
     await server.connect(transport);
 
@@ -461,15 +456,56 @@ export async function startServer(): Promise<void> {
   }
 }
 
+function createClient(options: ClientOptions = {}): VintedAPIClient {
+  const { authMode, proxyUrl, maxConcurrency, requestDelayMs, maxRetries } = getRuntimeConfig();
+  return new VintedAPIClient({ authMode, proxyUrl, maxConcurrency, requestDelayMs, maxRetries, ...options });
+}
+
+/** On the user's own machine one client does everything, with whatever session is set up there. */
+function createLocalClients(): VintedClients {
+  const client = createClient();
+  return { lookups: client, account: client };
+}
+
+/** Everyone shares the anonymous lookups. Each user's likes go through their own session. */
+async function startPublicHttp(publicUrl: string): Promise<() => Promise<void>> {
+  const { startHostedServer } = require("./hosted/server") as typeof import("./hosted/server");
+  const lookups = createClient({ authMode: "anonymous" });
+
+  return startHostedServer({
+    publicUrl,
+    secret: process.env.VINTED_MCP_SECRET?.trim(),
+    host: process.env.VINTED_MCP_HOST || "127.0.0.1",
+    port: parsePort(process.env.VINTED_MCP_PORT, 3001),
+    path: process.env.VINTED_MCP_PATH || "/mcp",
+    answer: (req, res, account) => {
+      const session = account && createAccountSession(account.accessToken, account.country);
+      const server = createServer({ lookups, account: session && createClient({ session, limiters: lookups.limiters }) });
+      return answerHttpRequest(server, req, res, req.body);
+    }
+  });
+}
+
+/** The SDK wants a fresh server and transport for every stateless request. */
+async function answerHttpRequest(server: Server, req: any, res: any, body?: unknown): Promise<void> {
+  const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js") as {
+    StreamableHTTPServerTransport: new (options?: Record<string, unknown>) => any;
+  };
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+
+  res.on("close", () => {
+    server.close().catch(() => undefined);
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, body);
+}
+
 async function startHttpTransports(): Promise<() => Promise<void>> {
   const http = require("node:http") as {
     createServer: (handler: (req: any, res: any) => void) => {
       listen: (port: number, host: string, cb: () => void) => void;
       close: (cb: () => void) => void;
     };
-  };
-  const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js") as {
-    StreamableHTTPServerTransport: new (options?: Record<string, unknown>) => any;
   };
   const { SSEServerTransport } = require("@modelcontextprotocol/sdk/server/sse.js") as {
     SSEServerTransport: new (endpoint: string, res: any, options?: Record<string, unknown>) => any;
@@ -482,14 +518,7 @@ async function startHttpTransports(): Promise<() => Promise<void>> {
   const legacySsePath = process.env.VINTED_MCP_LEGACY_SSE_PATH || "/sse";
   const legacyMessagesPath = process.env.VINTED_MCP_LEGACY_MESSAGES_PATH || "/messages";
 
-  const streamableServer = createServer();
-
-  const transport: any = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true
-  });
-  await streamableServer.connect(transport);
-
+  const clients = createLocalClients();
   const legacySessions = new Map<string, { server: Server; transport: any }>();
 
   const cleanupLegacySession = async (sessionId: string): Promise<void> => {
@@ -514,8 +543,13 @@ async function startHttpTransports(): Promise<() => Promise<void>> {
   const httpServer = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://${host}:${port}`);
 
+    if (url.pathname === path && req.method !== "POST") {
+      writeJsonError(res, 405, "Method not allowed");
+      return;
+    }
+
     if (url.pathname === path) {
-      transport.handleRequest(req, res).catch((error: unknown) => {
+      answerHttpRequest(createServer(clients), req, res).catch((error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
         writeJsonError(res, 500, message);
       });
@@ -523,7 +557,7 @@ async function startHttpTransports(): Promise<() => Promise<void>> {
     }
 
     if (legacyEnabled && url.pathname === legacySsePath && req.method === "GET") {
-      const legacyServer = createServer();
+      const legacyServer = createServer(clients);
       const legacyTransport = new SSEServerTransport(legacyMessagesPath, res);
 
       try {
@@ -596,8 +630,6 @@ async function startHttpTransports(): Promise<() => Promise<void>> {
     for (const sessionId of Array.from(legacySessions.keys())) {
       await cleanupLegacySession(sessionId);
     }
-
-    await streamableServer.close().catch(() => undefined);
 
     await new Promise<void>((resolve) => {
       httpServer.close(() => resolve());

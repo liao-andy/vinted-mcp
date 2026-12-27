@@ -11,13 +11,15 @@ export const getSellerTool = {
       country: { type: "string", description: "Country code", default: "fr" },
       includeItems: {
         type: "boolean",
-        description: "Include the seller's listings. Vinted returns an empty wardrobe to anonymous callers, so this needs a logged-in session (vinted-mcp login).",
+        description: "Include the seller's listings",
         default: true
       },
       itemLimit: { type: "integer", description: "Max items to include", default: 20 }
     }
   }
 };
+
+const UNAVAILABLE = "Vinted did not return these. Try again later.";
 
 export async function handleGetSeller(client: VintedAPIClient, args: any): Promise<string> {
   let sellerId: number;
@@ -51,7 +53,7 @@ export async function handleGetSeller(client: VintedAPIClient, args: any): Promi
     country: seller.country,
     city: seller.city,
     verifications: seller.verifications,
-    recentReviews: seller.reviews.slice(0, 5)
+    recentReviews: seller.reviews?.slice(0, 5) ?? UNAVAILABLE
   };
 
   if (seller.createdAt) {
@@ -59,13 +61,14 @@ export async function handleGetSeller(client: VintedAPIClient, args: any): Promi
   }
 
   if (args.includeItems !== false) {
-    result.recentItems = seller.items.slice(0, args.itemLimit || 20).map((item: any) => ({
-      id: item.id,
-      title: item.title,
-      price: `${item.price} ${item.currency}`,
-      brand: item.brand,
-      url: item.url
-    }));
+    result.recentItems =
+      seller.items?.slice(0, args.itemLimit || 20).map((item: any) => ({
+        id: item.id,
+        title: item.title,
+        price: `${item.price} ${item.currency}`,
+        brand: item.brand,
+        url: item.url
+      })) ?? UNAVAILABLE;
   }
 
   return JSON.stringify(result, null, 2);

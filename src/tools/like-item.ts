@@ -4,7 +4,7 @@ import type { VintedAPIClient } from "../vinted-core";
 export const likeItemTool = {
   name: "like_item",
   description:
-    "Add a Vinted item to your favourites (or remove it with unlike). Requires a logged-in session: run 'npx @andrijdavid/vinted-mcp login' once.",
+    "Add a Vinted item to the user's favourites (or remove it with unlike). The only tool that needs the user's own Vinted account.",
   inputSchema: {
     type: "object",
     properties: {

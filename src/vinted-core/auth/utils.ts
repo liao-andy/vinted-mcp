@@ -48,7 +48,6 @@ export function runtimeRequire(moduleName: string): any {
 
 const USER_AGENTS = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.6; rv:132.0) Gecko/20100101 Firefox/132.0",
@@ -58,8 +57,35 @@ const USER_AGENTS = [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
 ];
 
-export function getRandomUserAgent(): string {
-  return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+const MAX_USER_AGENTS_PER_REQUEST = 3;
+
+let userAgentIndex = 0;
+
+export function currentUserAgent(): string {
+  return USER_AGENTS[userAgentIndex];
+}
+
+/**
+ * Vinted's bot check refuses some user agents outright, whatever is asked. So
+ * every request uses one that works, until Vinted answers it with a challenge.
+ * Then the next one takes over. A challenged request never reached Vinted
+ * itself, so it is safe to repeat, even when it changes something.
+ */
+export async function fetchAsBrowser(send: (userAgent: string) => Promise<Response>): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    const index = userAgentIndex;
+    const response = await send(USER_AGENTS[index]);
+    if (response.headers.get("cf-mitigated") !== "challenge" || attempt === MAX_USER_AGENTS_PER_REQUEST) {
+      return response;
+    }
+
+    await response.body?.cancel();
+    // Another request may have made the switch already.
+    if (userAgentIndex === index) {
+      userAgentIndex = (index + 1) % USER_AGENTS.length;
+      console.warn(`[vinted-core] Vinted challenged "${USER_AGENTS[index]}", now using "${currentUserAgent()}"`);
+    }
+  }
 }
 
 export function getBrowserHeaders(userAgent: string, isMobile = false): Record<string, string> {
@@ -87,10 +113,6 @@ export function getBrowserHeaders(userAgent: string, isMobile = false): Record<s
   headers["Sec-Fetch-Site"] = "same-origin";
 
   return headers;
-}
-
-export function defaultDesktopUserAgent(): string {
-  return getRandomUserAgent();
 }
 
 function splitSetCookie(value: string): string[] {

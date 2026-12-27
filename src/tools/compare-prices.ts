@@ -3,7 +3,7 @@ import type { VintedAPIClient } from "../vinted-core";
 export const comparePricesTool = {
   name: "compare_prices",
   description:
-    "Compare prices for a search query across multiple Vinted countries. Great for finding arbitrage opportunities.",
+    "Compare prices for a search query across multiple Vinted countries. Great for finding arbitrage opportunities. The euro countries largely share one catalogue, so differences between them are small.",
   inputSchema: {
     type: "object",
     properties: {
@@ -35,6 +35,7 @@ export async function handleComparePrices(client: VintedAPIClient, args: any): P
       countries: comparison.comparisons.map((entry) => ({
         country: entry.country,
         avgPrice: `${entry.avgPrice} ${entry.currency}`,
+        ...(entry.currency !== "EUR" && entry.avgPriceEur ? { avgPriceInEuro: `${entry.avgPriceEur} EUR` } : {}),
         medianPrice: `${entry.medianPrice} ${entry.currency}`,
         priceRange: `${entry.minPrice} - ${entry.maxPrice} ${entry.currency}`,
         itemCount: entry.itemCount

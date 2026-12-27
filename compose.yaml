@@ -1,0 +1,37 @@
+# Vinted MCP over HTTP, at http://127.0.0.1:3001/mcp
+#
+#   docker compose up -d --build    build and (re)start, also after a git pull
+#   docker compose logs -f          follow the log
+#
+# To use it from other devices, put a reverse proxy with HTTPS in front of it.
+# compose.proxy.yaml is for a proxy that runs in Docker too.
+services:
+  vinted-mcp:
+    build: .
+    image: vinted-mcp:local
+    container_name: vinted-mcp
+    restart: unless-stopped
+    # Only this machine can reach the port. Set PORT in .env to use another one.
+    ports:
+      - "127.0.0.1:${PORT:-3001}:3001"
+    environment:
+      # Set both in .env to let people sign in with their own Vinted account.
+      # VINTED_AUTH_* is left out on purpose: this server has no session of its own.
+      VINTED_MCP_PUBLIC_URL: ${VINTED_MCP_PUBLIC_URL:-}
+      VINTED_MCP_SECRET: ${VINTED_MCP_SECRET:-}
+    # About 80 MB in use.
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

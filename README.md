@@ -87,6 +87,40 @@ Default endpoints:
 - Streamable HTTP (recommended): `http://127.0.0.1:3001/mcp`
 - Legacy SSE (older clients): `http://127.0.0.1:3001/sse`
 
+### Host it on a server
+
+For apps that connect to a URL, such as Claude on the web and on your phone. Needs Docker with the
+Compose plugin.
+
+```bash
+git clone https://github.com/liao-andy/vinted-mcp && cd vinted-mcp
+docker compose up -d --build
+```
+
+The server is now at `http://127.0.0.1:3001/mcp`, for this machine only. To open it to the internet,
+put a reverse proxy with HTTPS in front of it, add these two lines to `.env`, and run
+`docker compose up -d` again:
+
+```bash
+VINTED_MCP_PUBLIC_URL=https://vinted-mcp.example.com
+VINTED_MCP_SECRET=<the output of: openssl rand -hex 32>
+```
+
+The proxy has to pass on `/mcp`, `/authorize`, `/token`, `/register` and `/.well-known/*`. If it runs
+in Docker too, `compose.proxy.yaml` puts both on the same network.
+
+A public server works like this:
+
+- **Lookups need no sign-in.** Anyone with the URL can use them, and they all come from your server's
+  IP address.
+- **`like_item` uses the account of whoever is asking.** The first time, the app opens a page on your
+  server that asks for one cookie from that person's Vinted session.
+- **The server stores no sessions.** Each app keeps its own user's session, encrypted with
+  `VINTED_MCP_SECRET`, and sends it along with every request. Changing the secret signs everyone out.
+- **Your own session is never used.** `VINTED_AUTH_*` and saved browser profiles are ignored.
+
+In Claude, add the URL as a custom connector and choose "Sign in when needed".
+
 ## CLI usage and env variables
 
 ### Pass env vars inline (macOS/Linux)
@@ -186,8 +220,7 @@ Example client config with env auth:
 
 ## Signing in
 
-Search and price tools work anonymously. Anything tied to your account (`like_item`), plus a
-seller's own listings in `get_seller`, needs a logged-in session. Run this once per country:
+Only `like_item` needs your account. For a server on your own computer, run this once per country:
 
 ```bash
 npx @andrijdavid/vinted-mcp login --country fr
@@ -232,16 +265,19 @@ Search listings with filters like country, price range, brand IDs, category, con
 
 Get item details by `itemId` or `url`. Vinted retired the item API, so this reads the public item
 page instead: it is slower than search, and view counts and listing dates are no longer available.
+Vinted allows about 15 item pages a minute per IP address, so the server opens at most 14 and lets
+further calls wait. `like_item` opens the item page too and counts towards the same limit.
 
 ### `get_seller`
 
 Get seller profile data, recent reviews and optional recent items by `sellerId` or `url`. The rating
-is on a 0-5 scale. Recent items come from the seller's wardrobe, which Vinted returns empty to
-anonymous callers, so that part needs a logged-in session.
+is on a 0-5 scale.
 
 ### `compare_prices`
 
-Compare average and median prices for a query across countries.
+Compare average and median prices for a query across countries. Prices in other currencies are
+converted to euros with the European Central Bank's daily rates. The euro countries largely share one
+catalogue, so expect small differences between them.
 
 ### `get_trending`
 
@@ -250,9 +286,9 @@ listing timestamps or view counts, so the ranking is coarser than it used to be.
 
 ### `like_item`
 
-Add an item to your favourites by `itemId` or `url`, or remove it with `unlike: true`. Needs a
-logged-in session, see [Signing in](#signing-in). Already-liked items are left alone rather than
-toggled off.
+Add an item to your favourites by `itemId` or `url`, or remove it with `unlike: true`. Needs your
+Vinted account, see [Signing in](#signing-in) or [Host it on a server](#host-it-on-a-server).
+Already-liked items are left alone rather than toggled off.
 
 ## Resources
 

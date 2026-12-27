@@ -1,3 +1,4 @@
+import { CATEGORY_ID_DESCRIPTION } from "../resources/categories";
 import type { VintedAPIClient } from "../vinted-core";
 
 export const getTrendingTool = {
@@ -9,7 +10,7 @@ export const getTrendingTool = {
     properties: {
       query: { type: "string", description: "Search keywords (optional)" },
       country: { type: "string", description: "Country code", default: "fr" },
-      categoryId: { type: "integer", description: "Category ID filter" },
+      categoryId: { type: "integer", description: CATEGORY_ID_DESCRIPTION },
       limit: { type: "integer", description: "Max items to return", default: 20 }
     }
   }

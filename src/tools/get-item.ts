@@ -3,7 +3,7 @@ import type { VintedAPIClient } from "../vinted-core";
 export const getItemTool = {
   name: "get_item",
   description:
-    "Get full details of a Vinted item by ID or URL. Returns price, description, photos and seller info. Vinted removed the item API, so this reads the public item page: it is slower than search and carries no view count or listing date.",
+    "Get full details of a Vinted item by ID or URL. Returns price, description, photos and seller info. Vinted removed the item API, so this reads the public item page: it is slower than search and carries no view count or listing date. Vinted allows about 14 items a minute; further calls wait for their turn.",
   inputSchema: {
     type: "object",
     properties: {

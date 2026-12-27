@@ -1,3 +1,4 @@
+import { CATEGORY_ID_DESCRIPTION } from "../resources/categories";
 import type { VintedAPIClient } from "../vinted-core";
 
 export const searchItemsTool = {
@@ -16,7 +17,7 @@ export const searchItemsTool = {
       priceMin: { type: "number", description: "Minimum price filter" },
       priceMax: { type: "number", description: "Maximum price filter" },
       brandIds: { type: "array", items: { type: "integer" }, description: "Filter by brand IDs" },
-      categoryId: { type: "integer", description: "Vinted category ID filter" },
+      categoryId: { type: "integer", description: CATEGORY_ID_DESCRIPTION },
       condition: {
         type: "array",
         items: { type: "string" },

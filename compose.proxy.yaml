@@ -1,0 +1,14 @@
+# Puts the server on the Docker network of your reverse proxy, which then reaches
+# it at vinted-mcp:3001. Turn it on with these two lines in .env:
+#
+#   COMPOSE_FILE=compose.yaml:compose.proxy.yaml
+#   PROXY_NETWORK=<your proxy's network>
+services:
+  vinted-mcp:
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK in .env to the Docker network of your reverse proxy}
